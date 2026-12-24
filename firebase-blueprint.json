@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated host operator profile synced via Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AuctionArchive": {
+      "title": "AuctionArchive",
+      "description": "Cloud-saved summary record of a live auction owned by a host user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "currencySymbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "totalTeams": {
+          "type": "number"
+        },
+        "totalPlayers": {
+          "type": "number"
+        },
+        "soldPlayers": {
+          "type": "number"
+        },
+        "totalSpent": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "tournamentName",
+        "currencySymbol",
+        "totalTeams",
+        "totalPlayers",
+        "soldPlayers",
+        "totalSpent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedTeamRecord": {
+      "title": "SavedTeamRecord",
+      "description": "Individual franchise team record stored under a cloud-saved auction.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "auctionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "shortCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "purseTotal": {
+          "type": "number"
+        },
+        "purseRemaining": {
+          "type": "number"
+        },
+        "maxSquadSize": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{3,8}$"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "managerPin": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "auctionId",
+        "name",
+        "shortCode",
+        "purseTotal",
+        "purseRemaining",
+        "maxSquadSize",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedPlayerRecord": {
+      "title": "SavedPlayerRecord",
+      "description": "Individual player auction outcome stored under a cloud-saved auction.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "auctionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "batch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pool", "available", "live", "sold", "unsold"]
+        },
+        "basePrice": {
+          "type": "number"
+        },
+        "soldPrice": {
+          "type": "number"
+        },
+        "soldToTeamShort": {
+          "type": "string",
+          "maxLength": 4
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "age": {
+          "type": "number"
+        },
+        "jerseyName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "jerseyNumber": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "jerseySize": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "playingStyle": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "mobileNumber": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "registrationCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "registeredAt": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "auctionId",
+        "name",
+        "batch",
+        "category",
+        "status",
+        "basePrice",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated operator profile gated strictly to owner."
+    },
+    "/users/{userId}/auctions/{auctionId}": {
+      "schema": { "$ref": "#/entities/AuctionArchive" },
+      "description": "Cloud-saved auction snapshots owned by the signed-in host."
+    },
+    "/users/{userId}/auctions/{auctionId}/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/SavedTeamRecord" },
+      "description": "Saved franchise team records belonging to a host auction snapshot."
+    },
+    "/users/{userId}/auctions/{auctionId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/SavedPlayerRecord" },
+      "description": "Saved player pool and sale records belonging to a host auction snapshot."
+    }
+  }
+}

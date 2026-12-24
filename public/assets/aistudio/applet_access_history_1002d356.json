@@ -1,0 +1,37 @@
+{
+  "applets": [{
+    "lastAccessTime": "2026-12-17T08:06:02.139722Z",
+    "firstAccessTime": "2026-12-17T06:50:18.817789Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "532b866a-d8a3-4437-b289-b66ce54260f4"
+      }
+    },
+    "name": "ZBSM Live Player Auction",
+    "description": "Role-authenticated live player auction platform with Host Admin, Team Manager, Stage Display, and Public Viewer consoles, real-time WebSocket sync, and JSON/CSV roster import."
+  }, {
+    "lastAccessTime": "2026-12-11T02:16:19.970297Z",
+    "firstAccessTime": "2026-12-09T08:46:49.455489Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "c76a26f2-6b90-4d0c-9e46-2734b47747a8"
+      }
+    },
+    "name": "SocialVerse",
+    "description": "SocialVerse — Modern responsive social media and real-time messaging platform."
+  }, {
+    "lastAccessTime": "2026-12-11T01:08:01.963244Z",
+    "firstAccessTime": "2026-12-11T01:05:20.804480Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "a75fbe47-4aca-4ac8-b50d-89e279299af2"
+      }
+    },
+    "name": "Remix SocialVerse",
+    "description": "SocialVerse — Modern responsive social media and real-time messaging platform.",
+    "runtimeType": 1
+  }]
+}

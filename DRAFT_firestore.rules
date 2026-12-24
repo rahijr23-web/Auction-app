@@ -1,0 +1,323 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rahiislam258080@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuctionArchive(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'tournamentName',
+          'currencySymbol',
+          'totalTeams',
+          'totalPlayers',
+          'soldPlayers',
+          'totalSpent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'tournamentName',
+          'currencySymbol',
+          'totalTeams',
+          'totalPlayers',
+          'soldPlayers',
+          'totalSpent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.tournamentName is string
+        && data.tournamentName.size() >= 1
+        && data.tournamentName.size() <= 120
+        && data.currencySymbol is string
+        && data.currencySymbol.size() >= 1
+        && data.currencySymbol.size() <= 4
+        && data.totalTeams is number && data.totalTeams >= 0 && data.totalTeams <= 100
+        && data.totalPlayers is number && data.totalPlayers >= 0 && data.totalPlayers <= 2000
+        && data.soldPlayers is number && data.soldPlayers >= 0 && data.soldPlayers <= 2000
+        && data.totalSpent is number && data.totalSpent >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedTeamRecord(data, userId, auctionId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'auctionId',
+          'name',
+          'shortCode',
+          'purseTotal',
+          'purseRemaining',
+          'maxSquadSize',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'auctionId',
+          'name',
+          'shortCode',
+          'purseTotal',
+          'purseRemaining',
+          'maxSquadSize',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.auctionId)
+        && data.auctionId == auctionId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 60
+        && data.shortCode is string
+        && data.shortCode.size() >= 1
+        && data.shortCode.size() <= 4
+        && data.purseTotal is number && data.purseTotal >= 0
+        && data.purseRemaining is number && data.purseRemaining >= 0
+        && data.maxSquadSize is number && data.maxSquadSize >= 1 && data.maxSquadSize <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedPlayerRecord(data, userId, auctionId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'auctionId',
+          'name',
+          'batch',
+          'category',
+          'status',
+          'basePrice',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'auctionId',
+          'name',
+          'batch',
+          'category',
+          'status',
+          'basePrice',
+          'soldPrice',
+          'soldToTeamShort',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.auctionId)
+        && data.auctionId == auctionId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.batch is string
+        && data.batch.size() >= 1
+        && data.batch.size() <= 40
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 40
+        && data.status in ['pool', 'available', 'live', 'sold', 'unsold']
+        && data.basePrice is number && data.basePrice >= 0
+        && (!('soldPrice' in data) || (data.soldPrice is number && data.soldPrice >= 0))
+        && (!('soldToTeamShort' in data) || (data.soldToTeamShort is string && data.soldToTeamShort.size() <= 4))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /auctions/{auctionId} {
+        allow get: if isValidId(userId) && isValidId(auctionId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+        allow create: if isValidId(userId)
+          && isValidId(auctionId)
+          && isOwner(userId)
+          && isValidAuctionArchive(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(auctionId)
+          && isValidAuctionArchive(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'tournamentName',
+              'currencySymbol',
+              'totalTeams',
+              'totalPlayers',
+              'soldPlayers',
+              'totalSpent',
+              'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(auctionId) && (isOwner(userId) || isAdmin());
+
+        match /teams/{teamId} {
+          allow get: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(teamId)
+            && (isOwner(userId) || isAdmin());
+          allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+          allow create: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(teamId)
+            && isOwner(userId)
+            && isValidSavedTeamRecord(incoming(), userId, auctionId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && (
+              exists(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId)) ||
+              existsAfter(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId))
+            )
+            && getAfter(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId)).data.ownerId == userId;
+          allow update: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(teamId)
+            && isValidSavedTeamRecord(incoming(), userId, auctionId)
+            && (isOwner(userId) || isAdmin())
+            && incoming().ownerId == existing().ownerId
+            && incoming().auctionId == existing().auctionId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && get(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId)).data.ownerId == existing().ownerId
+            && (
+              isAdmin() ||
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'shortCode',
+                'purseTotal',
+                'purseRemaining',
+                'maxSquadSize',
+                'updatedAt'
+              ])
+            );
+          allow delete: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(teamId)
+            && (isOwner(userId) || isAdmin());
+        }
+
+        match /players/{playerId} {
+          allow get: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(playerId)
+            && (isOwner(userId) || isAdmin());
+          allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+          allow create: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(playerId)
+            && isOwner(userId)
+            && isValidSavedPlayerRecord(incoming(), userId, auctionId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && (
+              exists(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId)) ||
+              existsAfter(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId))
+            )
+            && getAfter(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId)).data.ownerId == userId;
+          allow update: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(playerId)
+            && isValidSavedPlayerRecord(incoming(), userId, auctionId)
+            && (isOwner(userId) || isAdmin())
+            && incoming().ownerId == existing().ownerId
+            && incoming().auctionId == existing().auctionId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && get(/databases/$(database)/documents/users/$(userId)/auctions/$(auctionId)).data.ownerId == existing().ownerId
+            && (
+              isAdmin() ||
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'batch',
+                'category',
+                'status',
+                'basePrice',
+                'soldPrice',
+                'soldToTeamShort',
+                'updatedAt'
+              ])
+            );
+          allow delete: if isValidId(userId)
+            && isValidId(auctionId)
+            && isValidId(playerId)
+            && (isOwner(userId) || isAdmin());
+        }
+      }
+    }
+  }
+}

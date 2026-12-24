@@ -1,0 +1,6 @@
+{
+  "name": "ZBSM Live Player Auction",
+  "description": "Role-authenticated live player auction platform with Host Admin, Team Manager, Stage Display, and Public Viewer consoles, real-time WebSocket sync, and JSON/CSV roster import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
